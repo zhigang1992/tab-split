@@ -1,0 +1,17 @@
+{
+  "permissions": {
+    "allow": ["Bash(npm run *)", "Bash(npm test)", "Bash(*)"]
+  },
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/scripts/session-info.mjs\""
+          }
+        ]
+      }
+    ]
+  }
+}
