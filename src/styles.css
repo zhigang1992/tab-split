@@ -14,3 +14,113 @@ main {
   margin: 0 auto;
   padding: 2rem 1rem 4rem;
 }
+
+section {
+  background: #fff;
+  border: 1px solid #e2dfd6;
+  border-radius: 8px;
+  padding: 1rem 1.25rem;
+  margin-bottom: 1rem;
+}
+
+h2 {
+  font-size: 1.1rem;
+  margin: 0.25rem 0 0.75rem;
+}
+
+input,
+select,
+button {
+  font: inherit;
+  padding: 0.4rem 0.6rem;
+  border: 1px solid #c9c5b9;
+  border-radius: 6px;
+}
+
+button {
+  background: #22577a;
+  border-color: #22577a;
+  color: #fff;
+  cursor: pointer;
+}
+
+button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+button.link {
+  background: none;
+  border: none;
+  color: #8a8577;
+  padding: 0 0.3rem;
+}
+
+fieldset {
+  border: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
+}
+
+.row {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.row input {
+  flex: 1;
+  min-width: 0;
+}
+
+.row input.amount {
+  flex: 0 0 6rem;
+}
+
+.stack {
+  display: grid;
+  gap: 0.75rem;
+  justify-items: start;
+}
+
+.stack .row {
+  width: 100%;
+}
+
+.chips,
+.list {
+  list-style: none;
+  padding: 0;
+  margin: 0.75rem 0 0;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.chips li {
+  background: #eef3f6;
+  border-radius: 999px;
+  padding: 0.15rem 0.75rem;
+}
+
+.list li {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.5rem 0;
+  border-top: 1px solid #eeece5;
+}
+
+.list li > div {
+  flex: 1;
+}
+
+.muted {
+  color: #6f6b60;
+  font-size: 0.9rem;
+}
