@@ -1,10 +1,16 @@
-import type { Expense, Person, Transfer } from "./types";
+import type { Expense, Payment, Person, Transfer } from "./types";
 
 /**
  * Net position per person in cents.
  * Positive means they are owed money, negative means they owe.
+ * Payments already made move money from the payer to the receiver,
+ * so they bring both sides closer to zero.
  */
-export function computeBalances(people: Person[], expenses: Expense[]): Map<string, number> {
+export function computeBalances(
+  people: Person[],
+  expenses: Expense[],
+  payments: Payment[] = [],
+): Map<string, number> {
   const balances = new Map(people.map((person) => [person.id, 0]));
   const add = (id: string, cents: number) => balances.set(id, (balances.get(id) ?? 0) + cents);
 
@@ -12,6 +18,11 @@ export function computeBalances(people: Person[], expenses: Expense[]): Map<stri
     const share = Math.round(expense.amount / expense.splitBetween.length);
     add(expense.paidBy, expense.amount);
     for (const id of expense.splitBetween) add(id, -share);
+  }
+
+  for (const payment of payments) {
+    add(payment.from, payment.amount);
+    add(payment.to, -payment.amount);
   }
 
   return balances;

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { computeBalances, settle } from "./settle";
-import type { Expense, Person } from "./types";
+import type { Expense, Payment, Person } from "./types";
 
 const people: Person[] = [
   { id: "ana", name: "Ana" },
@@ -11,6 +11,12 @@ const people: Person[] = [
 function expense(amount: number, paidBy: string, splitBetween: string[]): Expense {
   return { id: `${paidBy}-${amount}`, description: "test", amount, paidBy, splitBetween };
 }
+
+function payment(from: string, to: string, amount: number): Payment {
+  return { id: `${from}-${to}-${amount}`, from, to, amount };
+}
+
+const sum = (balances: Map<string, number>) => [...balances.values()].reduce((a, b) => a + b, 0);
 
 describe("computeBalances", () => {
   it("starts everyone at zero", () => {
@@ -53,5 +59,28 @@ describe("settle", () => {
       { from: "cho", to: "ben", amount: 2000 },
       { from: "cho", to: "ana", amount: 500 },
     ]);
+  });
+});
+
+describe("payments", () => {
+  const dinner = expense(3000, "ana", ["ana", "ben", "cho"]);
+
+  it("keeps balances adding up to zero", () => {
+    const balances = computeBalances(people, [dinner], [payment("ben", "ana", 1000)]);
+    expect(sum(balances)).toBe(0);
+  });
+
+  it("only moves the payer and the receiver, by the amount paid", () => {
+    const before = computeBalances(people, [dinner]);
+    const after = computeBalances(people, [dinner], [payment("ben", "ana", 400)]);
+    expect(after.get("cho")).toBe(before.get("cho"));
+    expect(Math.abs(after.get("ben")! - before.get("ben")!)).toBe(400);
+    expect(Math.abs(after.get("ana")! - before.get("ana")!)).toBe(400);
+  });
+
+  it("drops a transfer from Settle up once it is paid in full", () => {
+    const balances = computeBalances(people, [dinner], [payment("ben", "ana", 1000)]);
+    expect(settle(balances)).not.toContainEqual({ from: "ben", to: "ana", amount: 1000 });
+    expect(settle(balances)).toContainEqual({ from: "cho", to: "ana", amount: 1000 });
   });
 });

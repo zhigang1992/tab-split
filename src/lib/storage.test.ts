@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { loadTab, saveTab } from "./storage";
+import { loadPayments, loadTab, savePayments, saveTab } from "./storage";
 
 function fakeStorage(): Storage {
   const data = new Map<string, string>();
@@ -30,5 +30,17 @@ describe("storage", () => {
     const storage = fakeStorage();
     storage.setItem("tab-split:v1", "{oops");
     expect(loadTab(storage)).toEqual({ people: [], expenses: [] });
+  });
+
+  it("round-trips payments without touching the tab", () => {
+    const storage = fakeStorage();
+    const tab = { people: [{ id: "ana", name: "Ana" }], expenses: [] };
+    saveTab(tab, storage);
+    expect(loadPayments(storage)).toEqual([]);
+
+    const payments = [{ id: "p1", from: "ben", to: "ana", amount: 900 }];
+    savePayments(payments, storage);
+    expect(loadPayments(storage)).toEqual(payments);
+    expect(loadTab(storage)).toEqual(tab);
   });
 });
