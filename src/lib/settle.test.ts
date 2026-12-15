@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { computeBalances, settle } from "./settle";
+import { computeBalances, leftToAssign, settle } from "./settle";
 import type { Expense, Person } from "./types";
 
 const people: Person[] = [
@@ -41,6 +41,34 @@ describe("computeBalances", () => {
       { ...expense(3000, "cho", ["ana", "ben"]), split: { mode: "shares", values } },
     ]);
     expect(Object.fromEntries(balances)).toEqual({ ana: -2000, ben: -1000, cho: 3000 });
+  });
+
+  it("splits an expense by exact amounts", () => {
+    const values = { ana: 500, ben: 1000, cho: 1500 };
+    const balances = computeBalances(people, [
+      { ...expense(3000, "ana", ["ana", "ben", "cho"]), split: { mode: "exact", values } },
+    ]);
+    expect(Object.fromEntries(balances)).toEqual({ ana: 2500, ben: -1000, cho: -1500 });
+  });
+
+  it("splits by exact amounts when the payer owes nothing", () => {
+    const values = { ana: 1234, ben: 766 };
+    const balances = computeBalances(people, [
+      { ...expense(2000, "cho", ["ana", "ben"]), split: { mode: "exact", values } },
+    ]);
+    expect(Object.fromEntries(balances)).toEqual({ ana: -1234, ben: -766, cho: 2000 });
+  });
+});
+
+describe("leftToAssign", () => {
+  it("is what remains of the total", () => {
+    expect(leftToAssign(3000, {})).toBe(3000);
+    expect(leftToAssign(3000, { ana: 1000, ben: 500 })).toBe(1500);
+    expect(leftToAssign(3000, { ana: 1000, ben: 2000 })).toBe(0);
+  });
+
+  it("goes negative when too much is given out", () => {
+    expect(leftToAssign(3000, { ana: 2500, ben: 1000 })).toBe(-500);
   });
 });
 

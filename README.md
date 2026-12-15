@@ -22,7 +22,7 @@ npm run build
 ## How it works
 
 - Amounts are stored as integer cents.
-- Each expense is paid by one person and split equally between the people you tick.
+- Each expense is paid by one person and split equally, by shares, or by exact amounts.
 - "Settle up" nets everything out, so a group needs at most one payment fewer than it has people.
 - The tab is saved in your browser's localStorage. There is no server.
 

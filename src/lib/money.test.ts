@@ -1,5 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { formatCents, parseAmount, parseShares, readShares } from "./money";
+import {
+  formatCents,
+  parseAmount,
+  parseOwed,
+  parseShares,
+  readAmounts,
+  readShares,
+} from "./money";
 
 describe("parseAmount", () => {
   it("parses whole and decimal amounts", () => {
@@ -11,6 +18,25 @@ describe("parseAmount", () => {
   it("rejects anything that is not a positive amount", () => {
     for (const input of ["", "0", "-5", "abc", "1.234", "1,50"]) {
       expect(parseAmount(input)).toBeNull();
+    }
+  });
+});
+
+describe("parseOwed", () => {
+  it("treats empty and zero as nothing owed", () => {
+    for (const input of ["", " ", "0", "00.00", "0.0"]) {
+      expect(parseOwed(input)).toBe(0);
+    }
+  });
+
+  it("parses amounts like parseAmount", () => {
+    expect(parseOwed("12.5")).toBe(1250);
+    expect(parseOwed("0.50")).toBe(50);
+  });
+
+  it("rejects anything else", () => {
+    for (const input of ["abc", "0x0", "-0", "0e5", "1e-400", "-5", "12.505"]) {
+      expect(parseOwed(input)).toBeNull();
     }
   });
 });
@@ -56,6 +82,19 @@ describe("readShares", () => {
 
   it("ignores inputs for people no longer in the list", () => {
     expect(readShares(["ana"], { gone: "abc" })).toEqual({ ana: 1 });
+  });
+});
+
+describe("readAmounts", () => {
+  it("reads cents per person and leaves out empty and zero inputs", () => {
+    expect(readAmounts(["ana", "ben", "cho"], { ana: "5", ben: "0.00", cho: "0.50" })).toEqual({
+      ana: 500,
+      cho: 50,
+    });
+  });
+
+  it("is null when any input is not an amount", () => {
+    expect(readAmounts(["ana", "ben"], { ana: "5", ben: "abc" })).toBeNull();
   });
 });
 

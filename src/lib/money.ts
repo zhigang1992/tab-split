@@ -6,6 +6,11 @@ export function parseAmount(input: string): number | null {
   return cents > 0 && Number.isSafeInteger(cents) ? cents : null;
 }
 
+/** Parses what one person owes: empty or zero is 0, otherwise as parseAmount. Null if invalid. */
+export function parseOwed(input: string): number | null {
+  return /^(0*(\.0*)?)?$/.test(input.trim()) ? 0 : parseAmount(input);
+}
+
 /** Most shares one person can have. */
 export const MAX_SHARES = 1000;
 
@@ -26,6 +31,17 @@ export function readShares(ids: string[], inputs: Record<string, string>) {
     const shares = parseShares(inputs[id] ?? DEFAULT_SHARES);
     if (shares === null) return null;
     if (shares > 0) values[id] = shares;
+  }
+  return values;
+}
+
+/** Cents owed per person id, leaving out empty and zero inputs. Null if any input is invalid. */
+export function readAmounts(ids: string[], inputs: Record<string, string>) {
+  const values: Record<string, number> = {};
+  for (const id of ids) {
+    const cents = parseOwed(inputs[id] ?? "");
+    if (cents === null) return null;
+    if (cents > 0) values[id] = cents;
   }
   return values;
 }

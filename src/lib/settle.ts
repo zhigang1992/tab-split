@@ -18,6 +18,7 @@ export function computeBalances(people: Person[], expenses: Expense[]): Map<stri
 
 /** What each person in the split owes for one expense, in cents. */
 function owedFor({ amount, splitBetween, split }: Expense): [string, number][] {
+  if (split?.mode === "exact") return Object.entries(split.values);
   if (split?.mode === "shares") {
     const totalShares = Object.values(split.values).reduce((sum, shares) => sum + shares, 0);
     return Object.entries(split.values).map(([id, shares]) => [
@@ -27,6 +28,11 @@ function owedFor({ amount, splitBetween, split }: Expense): [string, number][] {
   }
   const share = Math.round(amount / splitBetween.length);
   return splitBetween.map((id) => [id, share]);
+}
+
+/** Cents of the total not yet given to anyone. Negative when too much is given out. */
+export function leftToAssign(total: number, values: Record<string, number>): number {
+  return Object.values(values).reduce((left, cents) => left - cents, total);
 }
 
 /**
