@@ -7,6 +7,15 @@ interface Props {
   onRemove: (id: string) => void;
 }
 
+function describeSplit({ splitBetween, split }: Expense, nameOf: (id: string) => string) {
+  if (!split) return `split equally between ${splitBetween.map(nameOf).join(", ")}`;
+  const exact = split.mode === "exact";
+  const parts = Object.entries(split.values).map(
+    ([id, value]) => `${nameOf(id)} ${exact ? formatCents(value) : value}`,
+  );
+  return `split ${exact ? "by exact amounts" : "by shares"}: ${parts.join(", ")}`;
+}
+
 export function ExpenseList({ expenses, nameOf, onRemove }: Props) {
   return (
     <ul className="list">
@@ -15,8 +24,7 @@ export function ExpenseList({ expenses, nameOf, onRemove }: Props) {
           <div>
             <strong>{expense.description}</strong>
             <div className="muted">
-              {nameOf(expense.paidBy)} paid, split between{" "}
-              {expense.splitBetween.map(nameOf).join(", ")}
+              {nameOf(expense.paidBy)} paid, {describeSplit(expense, nameOf)}
             </div>
           </div>
           <span>{formatCents(expense.amount)}</span>
