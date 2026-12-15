@@ -9,12 +9,24 @@ export function computeBalances(people: Person[], expenses: Expense[]): Map<stri
   const add = (id: string, cents: number) => balances.set(id, (balances.get(id) ?? 0) + cents);
 
   for (const expense of expenses) {
-    const share = Math.round(expense.amount / expense.splitBetween.length);
     add(expense.paidBy, expense.amount);
-    for (const id of expense.splitBetween) add(id, -share);
+    for (const [id, cents] of owedFor(expense)) add(id, -cents);
   }
 
   return balances;
+}
+
+/** What each person in the split owes for one expense, in cents. */
+function owedFor({ amount, splitBetween, split }: Expense): [string, number][] {
+  if (split?.mode === "shares") {
+    const totalShares = Object.values(split.values).reduce((sum, shares) => sum + shares, 0);
+    return Object.entries(split.values).map(([id, shares]) => [
+      id,
+      Math.round((amount * shares) / totalShares),
+    ]);
+  }
+  const share = Math.round(amount / splitBetween.length);
+  return splitBetween.map((id) => [id, share]);
 }
 
 /**

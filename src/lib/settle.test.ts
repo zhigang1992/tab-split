@@ -26,6 +26,22 @@ describe("computeBalances", () => {
     const balances = computeBalances(people, [expense(2000, "ana", ["ben", "cho"])]);
     expect(Object.fromEntries(balances)).toEqual({ ana: 2000, ben: -1000, cho: -1000 });
   });
+
+  it("splits an expense by shares", () => {
+    const values = { ana: 2, ben: 1, cho: 1 };
+    const balances = computeBalances(people, [
+      { ...expense(4000, "ana", ["ana", "ben", "cho"]), split: { mode: "shares", values } },
+    ]);
+    expect(Object.fromEntries(balances)).toEqual({ ana: 2000, ben: -1000, cho: -1000 });
+  });
+
+  it("splits by shares when the payer has none", () => {
+    const values = { ana: 2, ben: 1 };
+    const balances = computeBalances(people, [
+      { ...expense(3000, "cho", ["ana", "ben"]), split: { mode: "shares", values } },
+    ]);
+    expect(Object.fromEntries(balances)).toEqual({ ana: -2000, ben: -1000, cho: 3000 });
+  });
 });
 
 describe("settle", () => {
@@ -41,6 +57,14 @@ describe("settle", () => {
     expect(settle(balances)).toEqual([
       { from: "cho", to: "ana", amount: 1500 },
     ]);
+  });
+
+  it("settles a split by shares", () => {
+    const values = { ana: 1, ben: 3 };
+    const balances = computeBalances(people, [
+      { ...expense(4000, "ana", ["ana", "ben"]), split: { mode: "shares", values } },
+    ]);
+    expect(settle(balances)).toEqual([{ from: "ben", to: "ana", amount: 3000 }]);
   });
 
   it("pays the biggest creditor first", () => {
