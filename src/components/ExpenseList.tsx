@@ -3,11 +3,11 @@ import type { Expense } from "../lib/types";
 
 interface Props {
   expenses: Expense[];
-  nameOf: (id: string) => string;
+  personName: (id: string) => string;
   onRemove: (id: string) => void;
 }
 
-export function ExpenseList({ expenses, nameOf, onRemove }: Props) {
+export function ExpenseList({ expenses, personName, onRemove }: Props) {
   return (
     <ul className="list">
       {expenses.map((expense) => (
@@ -15,8 +15,8 @@ export function ExpenseList({ expenses, nameOf, onRemove }: Props) {
           <div>
             <strong>{expense.description}</strong>
             <div className="muted">
-              {nameOf(expense.paidBy)} paid, split between{" "}
-              {expense.splitBetween.map(nameOf).join(", ")}
+              {personName(expense.paidBy)} paid, split between{" "}
+              {expense.splitBetween.map(personName).join(", ")}
             </div>
           </div>
           <span>{formatCents(expense.amount)}</span>

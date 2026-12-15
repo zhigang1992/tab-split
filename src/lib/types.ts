@@ -18,3 +18,11 @@ export interface Transfer {
   to: string;
   amount: number;
 }
+
+/** A settle-up payment someone has already made. Amount is in cents. */
+export interface Payment {
+  id: string;
+  from: string;
+  to: string;
+  amount: number;
+}

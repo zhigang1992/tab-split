@@ -1,6 +1,7 @@
-import type { Expense, Person } from "./types";
+import type { Expense, Payment, Person } from "./types";
 
 const KEY = "tab-split:v1";
+const PAYMENTS_KEY = "tab-split:v1:payments";
 
 export interface Tab {
   people: Person[];
@@ -19,4 +20,19 @@ export function loadTab(storage: Storage = localStorage): Tab {
 
 export function saveTab(tab: Tab, storage: Storage = localStorage): void {
   storage.setItem(KEY, JSON.stringify(tab));
+}
+
+/** Payments live under their own key so tabs saved before payments still load as-is. */
+export function loadPayments(storage: Storage = localStorage): Payment[] {
+  try {
+    const data = JSON.parse(storage.getItem(PAYMENTS_KEY) ?? "");
+    if (Array.isArray(data)) return data;
+  } catch {
+    // Nothing recorded yet.
+  }
+  return [];
+}
+
+export function savePayments(payments: Payment[], storage: Storage = localStorage): void {
+  storage.setItem(PAYMENTS_KEY, JSON.stringify(payments));
 }

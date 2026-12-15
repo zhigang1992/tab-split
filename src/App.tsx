@@ -1,12 +1,15 @@
 import { useEffect, useState } from "react";
 import { ExpenseForm } from "./components/ExpenseForm";
 import { ExpenseList } from "./components/ExpenseList";
+import { PaymentList } from "./components/PaymentList";
 import { PeoplePanel } from "./components/PeoplePanel";
 import { Summary } from "./components/Summary";
-import { loadTab, saveTab } from "./lib/storage";
+import { loadPayments, loadTab, savePayments, saveTab } from "./lib/storage";
 
 export function App() {
   const [{ people, expenses }, setTab] = useState(loadTab);
+  const [payments, setPayments] = useState(loadPayments);
+  useEffect(() => savePayments(payments), [payments]);
 
   useEffect(() => saveTab({ people, expenses }), [people, expenses]);
 
@@ -32,11 +35,28 @@ export function App() {
         />
         <ExpenseList
           expenses={expenses}
-          nameOf={nameOf}
+          personName={nameOf}
           onRemove={(id) => setTab({ people, expenses: expenses.filter((e) => e.id !== id) })}
         />
       </section>
-      {people.length > 0 && <Summary people={people} expenses={expenses} nameOf={nameOf} />}
+      {people.length > 0 && (
+        <Summary
+          people={people}
+          expenses={expenses}
+          payments={payments}
+          personName={nameOf}
+          onRecordPayment={(payment) =>
+            setPayments([...payments, { ...payment, id: crypto.randomUUID() }])
+          }
+        />
+      )}
+      {payments.length > 0 && (
+        <PaymentList
+          payments={payments}
+          personName={nameOf}
+          onRemove={(id) => setPayments(payments.filter((p) => p.id !== id))}
+        />
+      )}
     </main>
   );
 }
